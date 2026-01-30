@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <input type="file" name="file" id="file">
+    </br>
+    <div id="output"></div>
+    <button id="btn">Upload</button>
+
+    <script>
+        const btnUpload = document.getElementById('btn')
+        const outputDiv = document.getElementById("output")
+
+        const f = document.getElementById("file")
+
+        btnUpload.addEventListener("click", () => {
+            const reader = new FileReader()
+            const file = f.files[0]
+            console.log(file)
+            const fileName = file.name+Date.now()
+            reader.onload = async ev => {
+                console.log(ev)
+                const CHUNK_SIZE = 10000
+                console.log(
+                    'TOTAL LENGTH',ev.target.result.byteLength
+                )
+                const chunkCount = ev.target.result.byteLength/1000
+                for(let i=0; i<chunkCount+1;i++ ){
+                    let chunk = ev.target.result.slice(
+                                                        i * CHUNK_SIZE,
+                                                        i * CHUNK_SIZE + CHUNK_SIZE
+                                                    )
+                    await fetch('http://localhost:8000/upload', {
+                        method:"POST",
+                        headers:{
+                            'content-type':'application/octet-stream',
+                            'content-length':chunk.length,
+                            'file-name':fileName
+
+                        },
+                        body:chunk
+                    })
+                    outputDiv.textContent = i * 100 / chunkCount
+                }
+            }
+            console.log(reader.readAsArrayBuffer(file))
+        })
+
+    </script>
+
+</body>
+</html>
